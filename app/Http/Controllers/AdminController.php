@@ -354,6 +354,12 @@ class AdminController extends Controller
         return view('admin.scout.uniform', compact('users'));
     }
 
+    // Alias methods to match route names
+    public function uniform()
+    {
+        return $this->scoutUniform();
+    }
+
     public function scoutBadges()
     {
         $users = User::with('scoutProfile')->where('is_admin', false)->get();
@@ -366,10 +372,26 @@ class AdminController extends Controller
         return view('admin.scout.points', compact('users'));
     }
 
+    public function points()
+    {
+        return $this->scoutPoints();
+    }
+
     public function scoutAttendance()
     {
         $users = User::with('scoutProfile')->where('is_admin', false)->get();
         return view('admin.scout.attendance', compact('users'));
+    }
+
+    public function attendance()
+    {
+        return $this->scoutAttendance();
+    }
+
+    public function scoreboard()
+    {
+        $users = User::with('scoutProfile')->where('is_admin', false)->get();
+        return view('admin.scout.scoreboard', compact('users'));
     }
 
     public function reports()
@@ -668,25 +690,187 @@ class AdminController extends Controller
 
     public function reportsEvents()
     {
-        // Logic for event reports
-        return view('admin.reports.events');
+        // User activity and engagement statistics
+        $totalUsers = User::where('is_admin', false)->count();
+        $activeUsers = User::where('is_admin', false)
+            ->whereHas('scoutProfile', function ($q) { $q->where('is_active', true); })
+            ->count();
+        $inactiveUsers = $totalUsers - $activeUsers;
+
+        $totalAttendanceRecords = DB::table('attendance_records')->count();
+        $usersWithAttendance = DB::table('attendance_records')
+            ->distinct('user_id')
+            ->count();
+
+        $lastLoginUsers = User::where('is_admin', false)
+            ->orderBy('last_login_at', 'desc')
+            ->take(10)
+            ->get();
+
+        $recentActivity = [
+            'last_7_days_attendance' => DB::table('attendance_records')
+                ->where('date', '>=', Carbon::now()->subDays(7))
+                ->count(),
+            'last_7_days_badges' => DB::table('badge_records')
+                ->where('date', '>=', Carbon::now()->subDays(7))
+                ->count(),
+            'last_7_days_points' => DB::table('points_records')
+                ->where('date', '>=', Carbon::now()->subDays(7))
+                ->sum('value'),
+        ];
+
+        return view('admin.reports.events', compact(
+            'totalUsers',
+            'activeUsers',
+            'inactiveUsers',
+            'totalAttendanceRecords',
+            'usersWithAttendance',
+            'lastLoginUsers',
+            'recentActivity'
+        ));
     }
 
     public function reportsCustomQuery()
     {
-        // Logic for custom query reports
-        return view('admin.reports.custom_query');
+        // User distribution and statistics
+        $usersByStatus = [
+            'active' => User::where('is_admin', false)
+                ->whereHas('scoutProfile', function ($q) { $q->where('is_active', true); })
+                ->count(),
+            'inactive' => User::where('is_admin', false)
+                ->whereHas('scoutProfile', function ($q) { $q->where('is_active', false); })
+                ->count(),
+        ];
+
+        $recordCounts = [
+            'attendance' => DB::table('attendance_records')->count(),
+            'badges' => DB::table('badge_records')->count(),
+            'points' => DB::table('points_records')->count(),
+            'korasa' => DB::table('korasa_records')->count(),
+            'uniform' => DB::table('uniform_records')->count(),
+        ];
+
+        $topBadgeReceivers = User::where('is_admin', false)
+            ->withCount('badgeRecords')
+            ->orderBy('badge_records_count', 'desc')
+            ->take(10)
+            ->get();
+
+        $topPointEarners = User::where('is_admin', false)
+            ->select('users.id', 'users.name', DB::raw('COALESCE(SUM(points_records.value), 0) as total_points'))
+            ->leftJoin('points_records', 'users.id', '=', 'points_records.user_id')
+            ->groupBy('users.id', 'users.name')
+            ->orderBy('total_points', 'desc')
+            ->take(10)
+            ->get();
+
+        return view('admin.reports.custom_query', compact(
+            'usersByStatus',
+            'recordCounts',
+            'topBadgeReceivers',
+            'topPointEarners'
+        ));
     }
 
     public function reportsCharts()
     {
-        // Logic for charts and visualizations
-        return view('admin.reports.charts');
+        // Data aggregation for visualizations
+        $attendanceByMonth = DB::table('attendance_records')
+            ->select(DB::raw('DATE_FORMAT(date, "%Y-%m") as month'), DB::raw('COUNT(*) as count'))
+            ->groupBy('month')
+            ->orderBy('month', 'desc')
+            ->take(12)
+            ->get();
+
+        $badgesByMonth = DB::table('badge_records')
+            ->select(DB::raw('DATE_FORMAT(date, "%Y-%m") as month'), DB::raw('COUNT(*) as count'))
+            ->groupBy('month')
+            ->orderBy('month', 'desc')
+            ->take(12)
+            ->get();
+
+        $pointsByMonth = DB::table('points_records')
+            ->select(DB::raw('DATE_FORMAT(date, "%Y-%m") as month'), DB::raw('SUM(value) as total'))
+            ->groupBy('month')
+            ->orderBy('month', 'desc')
+            ->take(12)
+            ->get();
+
+        $topUsers = User::where('is_admin', false)
+            ->select('users.id', 'users.name', 
+                DB::raw('COALESCE(COUNT(DISTINCT br.id), 0) as badge_count'),
+                DB::raw('COALESCE(SUM(pr.value), 0) as total_points'))
+            ->leftJoin('badge_records as br', 'users.id', '=', 'br.user_id')
+            ->leftJoin('points_records as pr', 'users.id', '=', 'pr.user_id')
+            ->groupBy('users.id', 'users.name')
+            ->orderBy('total_points', 'desc')
+            ->take(5)
+            ->get();
+
+        $attendanceMonthData = $attendanceByMonth->map(function ($item) {
+            return [
+                'month' => $item->month,
+                'count' => $item->count,
+            ];
+        })->toArray();
+
+        $badgesMonthData = $badgesByMonth->map(function ($item) {
+            return [
+                'month' => $item->month,
+                'count' => $item->count,
+            ];
+        })->toArray();
+
+        return view('admin.reports.charts', compact(
+            'attendanceMonthData',
+            'badgesMonthData',
+            'topUsers'
+        ));
     }
 
     public function exportUsers($format)
     {
-        // ... existing code ...
+        $users = User::where('is_admin', false)
+            ->with(['scoutProfile', 'badgeRecords', 'pointsRecords', 'attendanceRecords'])
+            ->get();
+
+        if ($format === 'csv') {
+            $headers = array(
+                "Content-type" => "text/csv; charset=UTF-8",
+                "Content-Disposition" => "attachment; filename=users_export.csv",
+            );
+
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, ['Name', 'Email', 'Status', 'Last Login', 'Total Badges', 'Total Points', 'Attendance Records']);
+
+            foreach ($users as $user) {
+                fputcsv($handle, [
+                    $user->name,
+                    $user->email,
+                    $user->scoutProfile->is_active ? 'Active' : 'Inactive',
+                    $user->last_login_at ? $user->last_login_at->format('Y-m-d H:i:s') : 'Never',
+                    $user->badgeRecords->count(),
+                    $user->pointsRecords->sum('value'),
+                    $user->attendanceRecords->count(),
+                ]);
+            }
+
+            fclose($handle);
+
+            return response()->stream(
+                function () {
+                    fopen('php://output', 'w');
+                },
+                200,
+                $headers
+            );
+        }
+
+        if ($format === 'json') {
+            return response()->json($users);
+        }
+
+        return redirect()->back()->with('error', 'Invalid export format');
     }
 
     public function deleteScoreboardMessage($id)

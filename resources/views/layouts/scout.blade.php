@@ -246,7 +246,7 @@
                     <a class="nav-link {{ request()->routeIs('scout.badges') ? 'active' : '' }}" href="{{ route('scout.badges') }}"><i class="fas fa-award"></i> Badges</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('scout.locks') ? 'active' : '' }}" href="{{ route('scout.locks') }}"><i class="fas fa-lock"></i> Locks</a>
+                    <!-- Locks feature removed -->
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('scout.total') ? 'active' : '' }}" href="{{ route('scout.total') }}"><i class="fas fa-chart-pie"></i> Total</a>

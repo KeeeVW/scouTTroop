@@ -13,7 +13,7 @@ use App\Models\BadgeRecord;
 use App\Models\PointsRecord;
 use App\Models\AttendanceRecord;
 use App\Models\ScoreboardMessage;
-use App\Models\LockHistory;
+// LockHistory model removed as lock feature deprecated
 
 class User extends Authenticatable
 {
@@ -92,10 +92,7 @@ class User extends Authenticatable
         return $this->hasOne(ScoreboardMessage::class);
     }
 
-    public function lockHistory()
-    {
-        return $this->hasMany(LockHistory::class);
-    }
+    // lockHistory relationship removed
 
     public function isAdmin()
     {

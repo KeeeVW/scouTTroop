@@ -79,7 +79,7 @@
                                     <a class="nav-link" href="{{ route('scout.total') }}">Total</a>
                                     <a class="nav-link" href="{{ route('scout.scoreboard') }}">Scoreboard</a>
                                     <a class="nav-link" href="{{ route('scout.positions') }}">Positions</a>
-                                    <a class="nav-link" href="{{ route('scout.locks') }}">Locks</a>
+                                    <!-- Locks feature removed -->
                                 @endif
                             @endauth
                         </div>

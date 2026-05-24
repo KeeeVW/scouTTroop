@@ -19,7 +19,7 @@ use App\Services\BadgeService;
                 <p><strong>Primary Color:</strong> {{ $user->scoutProfile->theme_primary ?? 'N/A' }}</p>
                 <p><strong>Secondary Color:</strong> {{ $user->scoutProfile->theme_secondary ?? 'N/A' }}</p>
                 <p><strong>Active:</strong> {{ $user->scoutProfile->is_active ? 'Yes' : 'No' }}</p>
-                <p><strong>Remaining Locks:</strong> {{ 23 - $user->lockHistory->sum('change') }}</p>
+                <!-- Locks feature removed -->
             @else
                 <p><strong>Scout Profile:</strong> Not available</p>
             @endif
@@ -44,9 +44,7 @@ use App\Services\BadgeService;
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="attendance-tab" data-bs-toggle="tab" data-bs-target="#attendance" type="button" role="tab" aria-controls="attendance" aria-selected="false">Attendance</button>
         </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="locks-tab" data-bs-toggle="tab" data-bs-target="#locks" type="button" role="tab" aria-controls="locks" aria-selected="false">Locks</button>
-        </li>
+        <!-- Locks tab removed -->
     </ul>
     <div class="tab-content" id="scoutProfileTabsContent">
         <div class="tab-pane fade show active" id="uniform" role="tabpanel" aria-labelledby="uniform-tab">
@@ -484,83 +482,7 @@ use App\Services\BadgeService;
                 <p>No attendance records found.</p>
             @endforelse
         </div>
-        <div class="tab-pane fade" id="locks" role="tabpanel" aria-labelledby="locks-tab">
-            <h3>Locks Management</h3>
-            <h4>Add New Lock Record</h4>
-            <form action="{{ route('admin.locks.store', $user->id) }}" method="POST" class="mb-4">
-                @csrf
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label for="lock_date" class="form-label">Date</label>
-                        <input type="date" class="form-control" id="lock_date" name="date" required>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label for="lock_description" class="form-label">Description</label>
-                        <input type="text" class="form-control" id="lock_description" name="description" required>
-                    </div>
-                    <div class="col-md-4 mb-3">
-                        <label for="lock_change" class="form-label">Change</label>
-                        <select class="form-select" id="lock_change" name="change" required>
-                            <option value="1">Lock</option>
-                            <option value="0">Unlock</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-success">Add Lock Record</button>
-            </form>
-
-            <h4>Existing Lock Records</h4>
-            @forelse($user->lockHistory as $record)
-                <div class="card mb-2">
-                    <div class="card-body d-flex justify-content-between align-items-center">
-                        <span>Date: {{ $record->date }} - Action: {{ $record->change ? 'Lock' : 'Unlock' }}</span>
-                        <div>
-                            <button type="button" class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editLockModal{{ $record->id }}">Edit</button>
-                            <form action="{{ route('admin.locks.delete', $record->id) }}" method="POST" class="d-inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this record?')">Delete</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Edit Lock Modal -->
-                <div class="modal fade" id="editLockModal{{ $record->id }}" tabindex="-1" aria-labelledby="editLockModalLabel{{ $record->id }}" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="editLockModalLabel{{ $record->id }}">Edit Lock Record</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <form action="{{ route('admin.locks.update', $record->id) }}" method="POST">
-                                @csrf
-                                @method('PUT')
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label for="edit_lock_date{{ $record->id }}" class="form-label">Date</label>
-                                        <input type="date" class="form-control" id="edit_lock_date{{ $record->id }}" name="date" value="{{ $record->date }}" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="edit_lock_change{{ $record->id }}" class="form-label">Action</label>
-                                        <select class="form-select" id="edit_lock_change{{ $record->id }}" name="change" required>
-                                            <option value="1" {{ $record->change ? 'selected' : '' }}>Lock</option>
-                                            <option value="0" {{ !$record->change ? 'selected' : '' }}>Unlock</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                    <button type="submit" class="btn btn-primary">Save changes</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            @empty
-                <p>No lock records found.</p>
-            @endforelse
-        </div>
+        <!-- Locks management UI removed -->
     </div>
 
 </div>

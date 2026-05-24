@@ -1,0 +1,22 @@
+{
+  "models": [
+    {
+      "title": "MiniMax M2.5",
+      "provider": "openrouter",
+      "model": "minimax/minimax-m2.5-chat",
+      "apiKey": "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"
+    },
+    {
+      "title": "Gemini 2.5 Pro",
+      "provider": "gemini",
+      "model": "gemini-2.5-pro",
+      "apiKey": "AIzaSyAsV8lRsWaEL3VYGMQL4P2dE3ecIr9762k"
+    },
+    {
+      "title": "sonnet 4.6",
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "apiKey": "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"
+    }
+  ]
+}

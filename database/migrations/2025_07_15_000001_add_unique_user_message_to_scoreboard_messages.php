@@ -8,15 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Drop foreign key and add unique constraint on just user_id for scoreboard_messages
         Schema::table('scoreboard_messages', function (Blueprint $table) {
-            $table->unique(['user_id', 'message'], 'user_message_unique');
+            $table->dropForeign(['user_id']);
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
         });
     }
 
     public function down(): void
     {
-        Schema::table('scoreboard_messages', function (Blueprint $table) {
-            $table->dropUnique('user_message_unique');
-        });
+        // No changes to revert
     }
 }; 

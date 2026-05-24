@@ -13,7 +13,6 @@ class ScoutProfile extends Model
         'user_id',
         'theme_primary',
         'theme_secondary',
-        'locks_remaining',
         'is_active',
     ];
 
